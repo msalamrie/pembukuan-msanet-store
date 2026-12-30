@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kas Warung</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-hal="{{ page.hal }}">
+{% include login.html %}
+<main id="app" hidden>
+  {% include navbar.html %}
+  <div class="isi">
+{{ content }}
+  </div>
+</main>
+<dialog id="notif"><button class="x" aria-label="Tutup" onclick="$('notif').close()">&times;</button><p id="pesan"></p><div class="duo"><button class="alt" id="batal">Batal</button><button id="ok">OK</button></div></dialog>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
