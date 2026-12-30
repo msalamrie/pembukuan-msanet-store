@@ -23,7 +23,12 @@ function server(fn, args, sukses) {
   // tanpa header Content-Type, supaya tidak diblokir CORS
   fetch(API_URL, {method: 'POST', body: JSON.stringify({fn, args})})
     .then(r => r.json())
-    .then(r => { tombol(true); r.ok ? sukses(r.data) : gagal(r.error); },
+    .then(r => {
+      tombol(true);
+      if (!r.ok) return gagal(r.error);
+      if (r.data && r.data.rows) { try { sessionStorage.setItem('kasData', JSON.stringify(r.data)); } catch (e) {} }
+      sukses(r.data);
+    },
           () => { tombol(true); gagal('Tidak bisa terhubung ke server.'); });
 }
 
@@ -129,9 +134,15 @@ function hapusBaris(id) {
 }
 
 function simpanToken(t) {
+  if (!t) { try { sessionStorage.removeItem('kasData'); } catch (e) {} }
   try { t ? localStorage.setItem('kasToken', t) : localStorage.removeItem('kasToken'); } catch (e) {}
 }
 function muat() {
+  // tampilkan data terakhir dulu, lalu perbarui di belakang layar
+  try {
+    const lama = JSON.parse(sessionStorage.getItem('kasData'));
+    if (lama) { data = lama; $('login').hidden = true; $('app').hidden = false; render(); }
+  } catch (e) {}
   server('getData', [token], d => { data = d; $('login').hidden = true; $('app').hidden = false; render(); });
 }
 
