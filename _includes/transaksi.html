@@ -1,0 +1,15 @@
+<div class="kolom">
+  <div class="kotak">
+    <h3 id="judulForm">Catat baru</h3>
+    <input id="tgl" type="date" hidden>
+    <input id="jml" type="number" min="0" inputmode="numeric" placeholder="Jumlah (Rp)">
+    <input id="ket" placeholder="Keterangan">
+    <button onclick="simpanForm()">Simpan</button>
+    <button class="alt" id="batalEdit" onclick="resetForm()" hidden>Batal edit</button>
+  </div>
+  <div class="kotak">
+    <input type="month" id="bulan" onchange="tabel()">
+    <h3 id="totalBulan"></h3>
+    <div class="gulir"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table></div>
+  </div>
+</div>

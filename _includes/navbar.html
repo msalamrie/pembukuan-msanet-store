@@ -1,0 +1,7 @@
+<aside>
+  <h1>Kas Warung</h1>
+  <a href="index.html" {% if page.hal == 'dashboard' %}class="aktif"{% endif %}>Dashboard</a>
+  <a href="pemasukan.html" {% if page.hal == 'masuk' %}class="aktif"{% endif %}>Pemasukan</a>
+  <a href="pengeluaran.html" {% if page.hal == 'keluar' %}class="aktif"{% endif %}>Pengeluaran</a>
+  <button onclick="keluar()">Keluar</button>
+</aside>
