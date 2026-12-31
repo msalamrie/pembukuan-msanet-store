@@ -52,45 +52,47 @@ const baris = (a, b) => `<div class="baris"><span>${a}</span><strong>${b}</stron
 
 function render() {
   if (HAL !== 'dashboard') return tabel();
-  const a = data.rows, h = a.filter(r => r.tgl === data.hari);
-  const bln = a.filter(r => r.tgl.startsWith(data.hari.slice(0,7)));
-  const masukSemua = total(a,'JUAL'), keluarSemua = total(a,'BELANJA'), laba = masukSemua - keluarSemua;
-  $('laci').textContent = rp(laba);
-  $('masukTotal').textContent = rp(masukSemua);
-  $('keluarTotal').textContent = rp(keluarSemua);
-  $('info').textContent = laba < 0 ? 'Belum balik modal, kurang ' + rp(-laba)
-    : laba > 0 ? 'Sudah balik modal' : masukSemua ? 'Pas balik modal' : 'Belum ada catatan';
+  const f = $('filter');
+  if (!f.dataset.dipilih || !f.value) f.value = data.hari.slice(0,7); // otomatis ikut bulan berjalan
+  const bulan = f.value, a = data.rows;
+  const bln = a.filter(r => r.tgl.startsWith(bulan));
+  const nama = new Date(bulan + '-01T00:00:00Z').toLocaleDateString('id-ID', {month:'long', year:'numeric', timeZone:'UTC'});
+  const masuk = total(bln,'JUAL'), pakai = total(bln,'BELANJA');
+  $('laci').textContent = rp(masuk - pakai);
+  $('masukTotal').textContent = rp(masuk);
+  $('keluarTotal').textContent = rp(pakai);
+  const semua = total(a,'JUAL') - total(a,'BELANJA');
+  $('info').textContent = nama + '. ' + (semua < 0 ? 'Keseluruhan belum balik modal, kurang ' + rp(-semua)
+    : total(a,'BELANJA') ? 'Keseluruhan sudah balik modal' : '');
   const blok = (judul, rows) => `<div><h3>${judul}</h3>` + baris('Pemasukan', rp(total(rows,'JUAL'))) +
     baris('Pengeluaran', rp(total(rows,'BELANJA'))) + baris('Selisih', rp(total(rows,'JUAL') - total(rows,'BELANJA'))) + '</div>';
-  grafik();
-  $('ringkas').innerHTML = blok('Hari ini', h) + blok('Bulan ini', bln) + blok('Keseluruhan', a);
+  grafik(bulan, nama);
+  $('ringkas').innerHTML = blok('Hari ini', a.filter(r => r.tgl === data.hari)) + blok(nama, bln) + blok('Keseluruhan', a);
 }
 
-// penjualan 14 hari terakhir, hari terbaru paling atas
-function grafik() {
-  const hari = [...Array(14)].map((_, i) => {
-    const d = new Date(data.hari + 'T00:00:00Z');
-    d.setUTCDate(d.getUTCDate() - i);
-    const tgl = d.toISOString().slice(0, 10);
-    return {
-      label: d.toLocaleDateString('id-ID', {weekday:'short', day:'numeric', month:'numeric', timeZone:'UTC'}),
-      jml: total(data.rows.filter(r => r.tgl === tgl), 'JUAL')
-    };
-  });
-  const urut = hari.reverse(); // kiri = paling lama, kanan = hari ini
-  const max = Math.max(...urut.map(x => x.jml));
-  const X = i => 40 + i * 70, Y = v => 200 - v / max * 160;
-  $('grafik').innerHTML = '<h3>Penjualan 14 hari terakhir</h3><div class="kotak">' + (max ?
-    `<svg viewBox="0 0 990 240" width="100%" font-size="13" text-anchor="middle" fill="currentColor">
+// penjualan per tanggal pada bulan yang dipilih
+function grafik(bulan, nama) {
+  const [th, bl] = bulan.split('-').map(Number);
+  const jumlahHari = new Date(Date.UTC(th, bl, 0)).getUTCDate();
+  const titik = [];
+  for (let i = 1; i <= jumlahHari; i++) {
+    const tgl = bulan + '-' + String(i).padStart(2, '0');
+    const jml = total(data.rows.filter(r => r.tgl === tgl), 'JUAL');
+    if (tgl <= data.hari || jml) titik.push({i, jml});
+  }
+  const max = Math.max(0, ...titik.map(x => x.jml));
+  const X = i => 30 + (i - 1) * 930 / (jumlahHari - 1), Y = v => 200 - v / max * 160;
+  $('grafik').innerHTML = `<h3>Penjualan ${nama}</h3><div class="kotak">` + (max ?
+    `<svg viewBox="0 0 990 240" width="100%" font-size="12" text-anchor="middle" fill="currentColor">
       <line x1="10" x2="980" y1="200" y2="200" stroke="#e8ecf2"/>
       <text x="10" y="14" text-anchor="start">Tertinggi ${rp(max)}</text>
-      ${urut.map((x, i) => `<rect x="${X(i) - 7}" y="40" width="14" height="160" rx="5" fill="#eaf5fc"/><rect x="${X(i) - 7}" y="${Y(x.jml)}" width="14" height="${200 - Y(x.jml)}" rx="5" fill="#3b9ddd"/>`).join('')}
-      <polyline fill="none" stroke="#27b96b" stroke-width="3" stroke-linejoin="round" points="${urut.map((x, i) => X(i) + ',' + Y(x.jml)).join(' ')}"/>
-      ${urut.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.jml)}" r="${x.jml === max ? 6 : 4}" fill="${x.jml === max ? '#ff8a33' : '#27b96b'}"/>
-        <text x="${X(i)}" y="222">${x.label.match(/\d+/)[0]}</text>
-        <rect x="${X(i) - 35}" y="30" width="70" height="200" fill="transparent" data-info="${x.label}: ${rp(x.jml)}"/>`).join('')}
-    </svg><small>Angka di bawah adalah tanggal. Ketuk titik untuk melihat jumlahnya.</small>`
-    : 'Belum ada penjualan. Grafik muncul setelah ada pemasukan.') + '</div>';
+      ${titik.map(x => `<rect x="${X(x.i) - 7}" y="${Y(x.jml)}" width="14" height="${200 - Y(x.jml)}" rx="5" fill="#3b9ddd"/>`).join('')}
+      <polyline fill="none" stroke="#27b96b" stroke-width="3" stroke-linejoin="round" points="${titik.map(x => X(x.i) + ',' + Y(x.jml)).join(' ')}"/>
+      ${titik.map(x => `<circle cx="${X(x.i)}" cy="${Y(x.jml)}" r="4" fill="${x.jml === max ? '#ff8a33' : '#27b96b'}"/>
+        <text x="${X(x.i)}" y="222">${x.i}</text>
+        <rect x="${X(x.i) - 15}" y="30" width="30" height="200" fill="transparent" data-info="${x.i} ${nama}: ${rp(x.jml)}"/>`).join('')}
+    </svg><small>Ketuk titik untuk melihat jumlahnya.</small>`
+    : 'Belum ada penjualan di bulan ini.') + '</div>';
   $('grafik').querySelectorAll('[data-info]').forEach(r => r.onclick = () => notif(r.dataset.info));
 }
 
