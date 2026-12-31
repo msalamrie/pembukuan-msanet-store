@@ -3,6 +3,7 @@ layout: default
 hal: dashboard
 ---
 <h2>Dashboard</h2>
+    <input type="month" id="filter" aria-label="Filter bulan" style="max-width:220px;margin:0 0 16px" onchange="this.dataset.dipilih = 1; render()">
     <div class="laci">
       <div>Keuntungan bersih (laba)<b id="laci"></b><small id="info"></small></div>
       <div>Penerimaan (uang masuk)<b id="masukTotal"></b></div>
