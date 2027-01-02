@@ -1,15 +1,104 @@
-<div class="kolom">
-  <div class="kotak">
-    <h3 id="judulForm">Catat baru</h3>
-    <input id="tgl" type="date" hidden>
-    <input id="jml" type="number" min="0" inputmode="numeric" placeholder="Jumlah (Rp)">
-    <input id="ket" placeholder="Keterangan">
-    <button onclick="simpanForm()">Simpan</button>
-    <button class="alt" id="batalEdit" onclick="resetForm()" hidden>Batal edit</button>
+<section class="page-head">
+  <div>
+    <h1 class="page-title" id="txHeading">{% if page.hal == 'masuk' %}Pemasukan{% endif %}{% if page.hal == 'keluar' %}Pengeluaran{% endif %}</h1>
+    <p class="page-subtitle" id="txSubtitle">Catat transaksi dan tinjau riwayat per bulan atau tahun sebelumnya.</p>
   </div>
-  <div class="kotak">
-    <input type="month" id="bulan" onchange="tabel()">
-    <h3 id="totalBulan"></h3>
-    <div class="gulir"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="daftar"></tbody></table></div>
-  </div>
+</section>
+
+<div class="tx-grid">
+  <section class="panel form-panel">
+    <div class="panel-head">
+      <h2 id="judulForm">Catat baru</h2>
+    </div>
+    <form class="tx-form" onsubmit="event.preventDefault(); simpanForm();">
+      <div class="field" id="wrapTgl" hidden>
+        <label for="tgl">Tanggal transaksi</label>
+        <input id="tgl" type="date">
+      </div>
+
+      <div class="field">
+        <label for="jml">Jumlah (Rp)</label>
+        <div class="currency-input">
+          <span class="currency-prefix" aria-hidden="true">Rp</span>
+          <input id="jml" type="number" min="0" step="1" inputmode="numeric" placeholder="0" oninput="updatePreview()">
+        </div>
+        <span class="field-hint mono" id="jmlPreview">Nominal: Rp 0</span>
+        <div class="quick-amounts" aria-label="Nominal cepat">
+          <button type="button" class="quick-btn" onclick="setNominal(10000)">10rb</button>
+          <button type="button" class="quick-btn" onclick="setNominal(25000)">25rb</button>
+          <button type="button" class="quick-btn" onclick="setNominal(50000)">50rb</button>
+          <button type="button" class="quick-btn" onclick="setNominal(100000)">100rb</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ket">Keterangan</label>
+        <input id="ket" type="text" placeholder="Contoh: Penjualan pagi / Belanja stok">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block" id="btnSimpan">Simpan catatan</button>
+        <button type="button" class="btn btn-secondary btn-block" id="batalEdit" onclick="resetForm()" hidden>Batal edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel ledger-panel">
+    <div class="filter-bar">
+      <div class="period-controls" aria-label="Filter periode">
+        <button type="button" class="icon-step" onclick="geserPeriode(-1)" aria-label="Periode sebelumnya" title="Periode sebelumnya">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <select id="pilihTahun" class="select-control" aria-label="Pilih tahun" onchange="ubahTahun(this.value)"></select>
+        <select id="pilihBulan" class="select-control" aria-label="Pilih bulan" onchange="ubahBulan(this.value)"></select>
+        <button type="button" class="icon-step" onclick="geserPeriode(1)" aria-label="Periode berikutnya" title="Periode berikutnya">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="btn-reset" id="btnHariIni" onclick="resetPeriode()" hidden>Bulan ini</button>
+      </div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="cariKet" class="search-input" placeholder="Cari keterangan..." aria-label="Cari keterangan" oninput="render()">
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-item">
+        <span class="summary-label" id="totalLabel">Total periode</span>
+        <strong class="summary-value mono" id="totalBulan">Rp 0</strong>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Jumlah catatan</span>
+        <strong class="summary-value mono" id="jumlahCatatan">0</strong>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Rata-rata / catatan</span>
+        <strong class="summary-value mono" id="rataCatatan">Rp 0</strong>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="sort-btn" onclick="toggleSort()" id="sortTglBtn">
+                <span>Tanggal</span>
+                <span id="sortInd" aria-hidden="true">↓</span>
+              </button>
+            </th>
+            <th>Keterangan</th>
+            <th class="num">Jumlah</th>
+            <th class="col-aksi">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="daftar">
+          <tr class="skeleton-row"><td colspan="4"><div class="skel"></div></td></tr>
+          <tr class="skeleton-row"><td colspan="4"><div class="skel"></div></td></tr>
+          <tr class="skeleton-row"><td colspan="4"><div class="skel"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

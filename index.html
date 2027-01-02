@@ -2,12 +2,89 @@
 layout: default
 hal: dashboard
 ---
-<h2>Dashboard</h2>
-    <input type="month" id="filter" aria-label="Filter bulan" style="max-width:220px;margin:0 0 16px" onchange="this.dataset.dipilih = 1; render()">
-    <div class="laci">
-      <div>Keuntungan bersih (laba)<b id="laci"></b><small id="info"></small></div>
-      <div>Penerimaan (uang masuk)<b id="masukTotal"></b></div>
-      <div>Pengeluaran<b id="keluarTotal"></b></div>
+<section class="page-head">
+  <div>
+    <h1 class="page-title">Ringkasan Keuangan</h1>
+    <p class="page-subtitle" id="periodeInfo">Memuat data pembukuan...</p>
+  </div>
+
+  <div class="period-controls" aria-label="Filter periode">
+    <button type="button" class="icon-step" onclick="geserPeriode(-1)" aria-label="Periode sebelumnya" title="Periode sebelumnya">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <select id="pilihTahun" class="select-control" aria-label="Pilih tahun" onchange="ubahTahun(this.value)"></select>
+    <select id="pilihBulan" class="select-control" aria-label="Pilih bulan" onchange="ubahBulan(this.value)"></select>
+    <button type="button" class="icon-step" onclick="geserPeriode(1)" aria-label="Periode berikutnya" title="Periode berikutnya">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button type="button" class="btn-reset" id="btnHariIni" onclick="resetPeriode()" hidden>Bulan ini</button>
+  </div>
+</section>
+
+<section class="kpi-strip" aria-label="Metrik utama">
+  <div class="kpi-cell kpi-primary">
+    <span class="kpi-label">Keuntungan bersih (laba)</span>
+    <strong class="kpi-value kpi-hero mono" id="laci">Rp 0</strong>
+    <span class="kpi-meta" id="info"></span>
+  </div>
+  <div class="kpi-cell">
+    <span class="kpi-label">Pemasukan</span>
+    <strong class="kpi-value kpi-in mono" id="masukTotal">Rp 0</strong>
+    <span class="kpi-meta" id="masukMeta"></span>
+  </div>
+  <div class="kpi-cell">
+    <span class="kpi-label">Pengeluaran</span>
+    <strong class="kpi-value kpi-out mono" id="keluarTotal">Rp 0</strong>
+    <span class="kpi-meta" id="keluarMeta"></span>
+  </div>
+</section>
+
+<section class="panel chart-panel">
+  <div class="panel-head chart-head">
+    <div>
+      <h2 id="judulGrafik">Tren penjualan</h2>
+      <p class="panel-sub" id="subGrafik">Arahkan kursor atau ketuk titik untuk melihat rincian nominal.</p>
     </div>
-    <div id="grafik"></div>
-    <div id="ringkas"></div>
+    <div class="segmented" role="group" aria-label="Tampilan grafik">
+      <button type="button" class="seg-btn active" data-seri="SEMUA" onclick="setSeri('SEMUA')">Gabungan</button>
+      <button type="button" class="seg-btn" data-seri="JUAL" onclick="setSeri('JUAL')">Pemasukan</button>
+      <button type="button" class="seg-btn" data-seri="BELANJA" onclick="setSeri('BELANJA')">Pengeluaran</button>
+    </div>
+  </div>
+  <div id="grafik" class="chart-stage">
+    <div class="skel skel-chart"></div>
+  </div>
+  <div class="chart-legend" id="chartLegend"></div>
+</section>
+
+<section id="ringkas" class="compare-grid" aria-label="Perbandingan periode"></section>
+
+<section class="panel recent-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Transaksi pada periode ini</h2>
+      <p class="panel-sub" id="recentSub">Menampilkan hingga 8 catatan terbaru</p>
+    </div>
+    <div class="recent-links">
+      <a href="pemasukan.html" class="text-link">Lihat pemasukan</a>
+      <span aria-hidden="true" class="link-sep">·</span>
+      <a href="pengeluaran.html" class="text-link">Lihat pengeluaran</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Keterangan</th>
+          <th class="num">Jumlah</th>
+        </tr>
+      </thead>
+      <tbody id="recentDaftar">
+        <tr class="skeleton-row"><td colspan="4"><div class="skel"></div></td></tr>
+        <tr class="skeleton-row"><td colspan="4"><div class="skel"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

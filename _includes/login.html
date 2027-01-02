@@ -1,9 +1,58 @@
-<section id="login" hidden>
-  <div class="kartu">
-  <h1>Kas Warung</h1>
-  <p>Masuk untuk mencatat kas hari ini</p>
-  <input id="user" placeholder="Username" autocomplete="username">
-  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
-  <button onclick="masuk()">Masuk</button>
+<section id="login" class="login-screen" hidden>
+  <div class="login-split">
+    <div class="login-brand">
+      <div class="login-brand-inner">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M3 10h18"/>
+            <path d="M9 14h6"/>
+            <path d="M9 17h4"/>
+          </svg>
+          <span>Kas Warung</span>
+        </div>
+        <h1 class="login-headline">Pembukuan rapi untuk usaha harian Anda.</h1>
+        <p class="login-copy">Catat pemasukan dan pengeluaran dalam hitungan detik, lalu pantau ringkasan laba bulanan maupun tahunan dari satu tempat.</p>
+
+        <div class="login-points">
+          <div class="login-point">
+            <span class="point-label">Ringkasan periode</span>
+            <span class="point-desc">Pantau laba harian, bulanan, dan lintas tahun sebelumnya</span>
+          </div>
+          <div class="login-point">
+            <span class="point-label">Catatan terstruktur</span>
+            <span class="point-desc">Kelola pemasukan dan belanja dengan pencarian cepat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-wrap">
+      <form class="login-card" onsubmit="event.preventDefault(); masuk();">
+        <div class="login-mobile-brand">Kas Warung</div>
+        <h2>Masuk ke buku kas</h2>
+        <p class="login-subtitle">Gunakan akun pengelola untuk melanjutkan.</p>
+
+        <div class="field">
+          <label for="user">Username</label>
+          <input id="user" type="text" placeholder="Masukkan username" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="pass">Password</label>
+          <div class="input-with-action">
+            <input id="pass" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+            <button type="button" class="input-icon-btn" id="togglePass" aria-label="Tampilkan password" onclick="togglePassword()">
+              <svg id="eyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="btnMasuk">Masuk</button>
+      </form>
+    </div>
   </div>
 </section>

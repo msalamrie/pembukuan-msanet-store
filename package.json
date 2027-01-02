@@ -1,0 +1,18 @@
+{
+  "name": "kas-warung",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pembukuan kas warung untuk mencatat pemasukan, pengeluaran, dan laba",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node build.js",
+    "start": "node server.js",
+    "lint": "node --check build.js && node --check server.js && node --check assets/config.js && node --check assets/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

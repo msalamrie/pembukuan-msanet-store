@@ -1,22 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kas Warung</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aplikasi pembukuan kas warung untuk mencatat pemasukan, pengeluaran, dan ringkasan laba.">
+  <meta property="og:title" content="Kas Warung">
+  <meta property="og:description" content="Aplikasi pembukuan kas warung untuk mencatat pemasukan, pengeluaran, dan ringkasan laba.">
+  <title>Kas Warung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-hal="{{ page.hal }}">
-{% include login.html %}
-<main id="app" hidden>
-  {% include navbar.html %}
-  <div class="isi">
-{{ content }}
+  {% include login.html %}
+
+  <div id="app" class="app-shell" hidden>
+    {% include navbar.html %}
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="crumb-root">Kas Warung</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" id="pageTitle">Dashboard</span>
+        </div>
+        <div class="topbar-actions">
+          {% if page.hal == 'dashboard' %}
+          <a href="pemasukan.html" class="btn btn-primary btn-sm">Catat pemasukan</a>
+          {% endif %}
+          {% if page.hal == 'masuk' %}
+          <a href="pengeluaran.html" class="btn btn-ghost btn-sm">Ke pengeluaran</a>
+          {% endif %}
+          {% if page.hal == 'keluar' %}
+          <a href="pemasukan.html" class="btn btn-ghost btn-sm">Ke pemasukan</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="main-content">
+        {{ content }}
+      </main>
+    </div>
   </div>
-</main>
-<dialog id="notif"><button class="x" aria-label="Tutup" onclick="$('notif').close()">&times;</button><p id="pesan"></p><div class="duo"><button class="alt" id="batal">Batal</button><button id="ok">OK</button></div></dialog>
-<script src="assets/config.js"></script>
-<script src="assets/app.js"></script>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="notif" class="modal">
+    <div class="modal-head">
+      <h3 id="modalJudul">Pemberitahuan</h3>
+      <button type="button" class="modal-close" aria-label="Tutup" onclick="tutupNotif()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p id="pesan" class="modal-body"></p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" id="batal">Batal</button>
+      <button type="button" class="btn btn-primary" id="ok">OK</button>
+    </div>
+  </dialog>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>
